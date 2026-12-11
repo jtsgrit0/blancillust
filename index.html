@@ -203,7 +203,6 @@
     }
 
     body[data-room="studio"] #room-viewer { background-image: url('./assets/BLANCILLUST-Painters-Studio.webp'); }
-    body[data-room="cafe"] #room-viewer { background-image: none; }
     #room-viewer canvas { width: 100%; height: 100%; }
     #room-viewer:not([data-ready="true"]) canvas { visibility: hidden; }
     .room-shade { position: fixed; inset: 0; pointer-events: none; background: linear-gradient(180deg,#24102530,transparent 28%,transparent 73%,#170d1a45); }
@@ -212,28 +211,33 @@
     .rooms button { border: 1px solid transparent; padding: 8px 13px; color: #ffeaf2; background: transparent; cursor: pointer; border-radius: 4px; min-height: 44px; white-space: nowrap; font-size: .84rem; }
     .rooms button[aria-pressed="true"] { background: #f9c9db; border-color: #f9d0df; color: #25121d; font-weight: 700; }
     .rooms button:hover:not([aria-pressed="true"]) { background: #713a57; }
-    .room-detail { z-index: 2; position: fixed; bottom: max(25px, 12vh); left: 50%; transform: translateX(-50%); border: 1px solid #f4bbd0; background: #20121aeb; color: #fff1f7; border-radius: 5px; padding: 10px 16px; min-height: 44px; box-shadow: 0 4px 18px #39162540; cursor: pointer; font-weight: 700; white-space: nowrap; }
-    .room-detail:hover { background: #4d243a; }
     .room-alert { position: fixed; z-index: 2; top: 52%; left: 50%; width: min(92vw,400px); transform: translate(-50%,-50%); padding: 16px; border-radius: 5px; background: #1d1020; color: #ffeaf2; text-align: center; }
     @media (max-width: 560px) {
       .rooms { top: 114px; }
       .rooms button { padding: 7px 9px; font-size: .80rem; }
       #room-viewer { background-position: 72% center; }
-      .room-detail { bottom: 139px; }
     }
     @media (max-height: 520px) and (orientation: landscape) {
       header { top: 8px; padding: 6px 12px; }
       .rooms { top: 91px; }
       .hint { bottom: 8px; left: 8px; }
       .audio-control { bottom: 8px; right: 8px; }
-      .room-detail { bottom: 15px; }
     }
     .pano-tools{position:fixed;right:20px;bottom:90px;z-index:3;display:flex;align-items:center;gap:4px;padding:4px;background:#1e1219ec;border:1px solid #e2adc3;border-radius:7px;color:#fff1ef}
     .pano-tools button{font:inherit;color:inherit;background:#302030;border:1px solid #7d5268;border-radius:4px;height:33px;min-width:33px;padding:0 7px;cursor:pointer}
     .pano-tools output{min-width:65px;text-align:center;font-size:11px;font-variant-numeric:tabular-nums}
-    #room-viewer canvas[hidden]{display:none}
     #room-viewer:focus-visible{outline:2px solid #f4bbd0;outline-offset:-3px}
     @media(max-width:620px){.pano-tools{right:10px;bottom:79px}.pano-tools output{display:none}}
+    #room-viewer canvas[hidden] { display: none; }
+    .pencil-outline { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: hidden; }
+    .pencil-outline[hidden] { display: none; }
+    .pencil-outline path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    .pencil-shadow { stroke: #a2285b; stroke-width: 3.9px; opacity: .55; }
+    .pencil-main { stroke: #ed75a7; stroke-width: 2.4px; opacity: .93; }
+    .pencil-grain { stroke: #ffe0ed; stroke-width: 1.1px; stroke-dasharray: 1 2.4 3.5 2; opacity: .75; }
+    #room-viewer[data-over-object="true"] .pencil-main { stroke: #ffacd0; }
+    .guide-link { color: #ffc5df; display: inline-block; padding-top: 3px; }
+    .guide-link[hidden] { display: none; }
   </style>
 </head>
 <body data-room="dress">
@@ -248,59 +252,17 @@
   <nav class="rooms" aria-label="공간 선택">
     <button type="button" data-room-choice="dress" aria-pressed="true">01 드레스룸</button>
     <button type="button" data-room-choice="studio" aria-pressed="false">02 화가의 작업실</button>
-    <button type="button" data-room-choice="cafe" aria-pressed="false">03 기존 카페</button>
   </nav>
   <div class="pano-tools" aria-label="파노라마 조작"><button id="pano-home" type="button">처음 시점</button><button id="pano-out" type="button" aria-label="축소">−</button><button id="pano-in" type="button" aria-label="확대">+</button><output id="pano-bearing" aria-hidden="true">0° / 0°</output></div>
-  <button type="button" id="room-detail" class="room-detail">드레스 자세히 보기</button>
-  <a id="studio-profile" class="room-detail" href="https://www.instagram.com/blancillust/" target="_blank" rel="noopener noreferrer" hidden>인스타그램에서 작품 보기 ↗</a>
   <p id="room-alert" class="room-alert" role="status" hidden></p>
   <div class="hint">
     ROOM GUIDE<br><span id="guide-copy">드레스를 누르면 인스타그램으로 이동 · 드래그로 둘러보기</span><br>
-    <span class="image-credit" id="scene-credit">360° 공간</span>
-    <a hidden id="cafe-credit" class="image-credit" href="https://polyhaven.com/a/comfy_cafe" target="_blank" rel="noopener noreferrer">360° 파노라마: Sergej Majboroda · Poly Haven · CC0</a>
+    <a class="guide-link" id="dress-store" href="https://www.instagram.com/hooil.domo/" target="_blank" rel="noopener noreferrer">@hooil.domo ↗</a>
+    <a class="guide-link" id="studio-profile" href="https://www.instagram.com/blancillust/" target="_blank" rel="noopener noreferrer" hidden>@blancillust ↗</a>
   </div>
 
   <div class="audio-control">
     📻 ROOM_BGM: <button type="button" id="audioBtn" aria-pressed="false">PLAY</button>
-  </div>
-
-  <div class="backdrop" id="wardrobeBackdrop" hidden>
-    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="wardrobeTitle">
-      <div class="modal-header">
-        <span id="wardrobeTitle">👗 CLOSET_INTERFACE.EXE</span>
-        <button class="close-btn" type="button" data-close aria-label="닫기">X</button>
-      </div>
-      <div class="modal-body">
-        <p>공주님의 드레스룸에서 만나는 기존 드레스 소장품입니다.</p>
-        <div class="item-box">
-          <img class="feature-image wardrobe-image" src="./assets/princess-gown.jpg" alt="핑크 실크와 레이스로 만든 빈티지 이브닝 드레스">
-          <a class="image-credit" href="https://commons.wikimedia.org/wiki/File:Pink_Ice_Gown_by_Sybil_Connolly.jpg" target="_blank" rel="noopener noreferrer">드레스 사진: Hunt Museum · CC0</a>
-          <h2>[DRESS 01] 네온 프릴 디스토피아 드레스</h2>
-          <div class="price">₩129,000</div>
-          <p>90년대 야광 핑크 디테일 프릴 드레스.</p>
-          <a id="dress-store" class="buy-btn" href="https://www.instagram.com/hooil.domo/" target="_blank" rel="noopener noreferrer">후일도모 인스타그램 ↗</a>
-        </div>
-      </div>
-    </section>
-  </div>
-
-  <div class="backdrop" id="canvasBackdrop" hidden>
-    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="canvasTitle">
-      <div class="modal-header">
-        <span id="canvasTitle">🎨 CANVAS_ARCHIVE.SYS</span>
-        <button class="close-btn" type="button" data-close aria-label="닫기">X</button>
-      </div>
-      <div class="modal-body">
-        <p>봉인된 예술 기록 장치입니다.</p>
-        <div class="item-box">
-          <img class="feature-image gallery-image" src="./assets/gallery.jpg" alt="푸시킨 미술관 19~20세기 미술 전시실">
-          <a class="image-credit" href="https://commons.wikimedia.org/wiki/File:Interior_of_Gallery_of_19th_and_20th_Century_Art_(Pushkin_museum)_-_020.jpg" target="_blank" rel="noopener noreferrer">갤러리 사진: Netelo · CC BY-SA 4.0</a>
-          <h2>🖼️ TRACK 01: 호랑이 연고를 바른 천사들</h2>
-          <p class="timestamp">TIMESTAMP: 2026.11.02</p>
-          <p>대기실에서 비트를 들으며 립스틱과 물감을 마구 짓이겨 배치한 기이한 혼돈의 흔적.</p>
-        </div>
-      </div>
-    </section>
   </div>
 
   <script>
@@ -335,18 +297,14 @@
       audioButton.setAttribute("aria-pressed", "true");
     });
 
-    let lastFocusedElement;
     const roomData = {
-      dress: { name: "공주님의 드레스룸", button: "드레스 자세히 보기", modal: "wardrobeBackdrop" },
-      studio: { name: "이젤이 있는 화가의 작업실", button: "그림 아카이브 보기", modal: "canvasBackdrop" },
-      cafe: { name: "기존 360도 카페", button: "", modal: "" }
+      dress: { name: "공주님의 드레스룸", guide: "분홍 드레스를 눌러 후일도모 인스타그램 열기" },
+      studio: { name: "이젤이 있는 화가의 작업실", guide: "이젤을 눌러 블랑일러스트 인스타그램 열기" }
     };
-    const roomDetail = document.getElementById("room-detail");
     const roomViewer = document.getElementById("room-viewer");
     const roomAlert = document.getElementById("room-alert");
     window.previewRoom = {
       current() { return document.body.dataset.room; },
-      openModal,
       showAlert(copy) { roomAlert.textContent = copy; roomAlert.hidden = !copy; }
     };
     function setRoom(id) {
@@ -355,45 +313,22 @@
       document.body.dataset.room = id;
       roomViewer.setAttribute("aria-label", room.name);
       roomViewer.dataset.ready = "false";
-      document.querySelectorAll("[data-room-choice]").forEach((control) => control.setAttribute("aria-pressed", String(control.dataset.roomChoice === id)));
-      const cafe = id === "cafe";
-      roomDetail.hidden = id !== "dress";
+      document.querySelectorAll("[data-room-choice]").forEach(control =>
+        control.setAttribute("aria-pressed", String(control.dataset.roomChoice === id))
+      );
+      document.getElementById("guide-copy").textContent = room.guide;
+      document.getElementById("dress-store").hidden = id !== "dress";
       document.getElementById("studio-profile").hidden = id !== "studio";
-      roomDetail.textContent = room.button;
-      document.getElementById("guide-copy").textContent = cafe ? "드래그로 360도 둘러보기 · 휠로 확대" : id === "studio" ? "캔버스를 누르면 인스타그램으로 이동 · 드래그로 둘러보기" : "드레스를 누르면 인스타그램으로 이동 · 드래그로 둘러보기";
-      document.getElementById("scene-credit").hidden = cafe;
-      document.getElementById("cafe-credit").hidden = !cafe;
-      window.previewRoom.showAlert(cafe ? "기존 카페의 360도 이미지를 불러오는 중…" : "");
+      window.previewRoom.showAlert("");
       document.dispatchEvent(new CustomEvent("preview-room-change", { detail: id }));
     }
-    roomDetail.addEventListener("click", () => openModal(roomData[window.previewRoom.current()].modal));
-    document.querySelectorAll("[data-room-choice]").forEach((control) => control.addEventListener("click", () => {
+    document.querySelectorAll("[data-room-choice]").forEach(control => control.addEventListener("click", () => {
       if (control.dataset.roomChoice !== window.previewRoom.current()) setRoom(control.dataset.roomChoice);
     }));
-    if (location.hash === "#studio") setRoom("studio");
-    if (location.hash === "#cafe") setRoom("cafe");
-    function openModal(id) {
-      const backdrop = document.getElementById(id);
-      lastFocusedElement = document.activeElement;
-      backdrop.hidden = false;
-      backdrop.querySelector("[data-close]").focus();
-    }
-    function closeModals() {
-      document.querySelectorAll(".backdrop:not([hidden])").forEach((backdrop) => { backdrop.hidden = true; });
-      lastFocusedElement?.focus?.();
-    }
-    document.querySelectorAll("[data-close]").forEach((button) => button.addEventListener("click", closeModals));
-    document.querySelectorAll(".backdrop").forEach((backdrop) => {
-      backdrop.addEventListener("click", (event) => {
-        if (event.target === backdrop) closeModals();
-      });
-    });
-    document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape") closeModals();
-    });
+    setRoom(location.hash === "#studio" ? "studio" : "dress");
   </script>
   <script type="importmap">{"imports":{"three":"./assets/vendor/three.module.js"}}</script>
-  <script type="module" src="./room-panorama-360-v2.js"></script>
+  <script type="module" src="./room-panorama-360-v3.js"></script>
 </body>
 </html>
 
