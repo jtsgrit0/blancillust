@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#09090d">
   <meta name="description" content="네온과 기묘한 오브젝트로 채운 공주님의 3D 드림룸.">
+  <link rel="preload" href="./assets/BLANCILLUST-Dress-Room.webp" as="image">
+  <link rel="preload" href="./assets/BLANCILLUST-Painters-Studio.webp" as="image">
   <title>👑 BALMING PRINCESS 3D ROOM 👑</title>
   <style>
     :root {
@@ -192,18 +194,62 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; }
     }
+    [hidden] { display: none !important; }
+    #room-viewer {
+      background-color: #332720;
+      background-size: cover;
+      background-position: center;
+      background-image: url('./assets/BLANCILLUST-Dress-Room.webp');
+    }
+
+    body[data-room="studio"] #room-viewer { background-image: url('./assets/BLANCILLUST-Painters-Studio.webp'); }
+    body[data-room="cafe"] #room-viewer { background-image: none; }
+    #room-viewer canvas { width: 100%; height: 100%; }
+    #room-viewer:not([data-ready="true"]) canvas { visibility: hidden; }
+    .room-shade { position: fixed; inset: 0; pointer-events: none; background: linear-gradient(180deg,#24102530,transparent 28%,transparent 73%,#170d1a45); }
+    .preview-tag { display: inline-block; font-size: .59rem; letter-spacing: .12em; color: #f6d0e0; margin-bottom: 6px; white-space: nowrap; }
+    .rooms { position: fixed; z-index: 3; top: 127px; left: 50%; transform: translateX(-50%); display: flex; gap: 4px; width: max-content; max-width: calc(100% - 24px); padding: 4px; background: #180d16eb; border: 1px solid #aa4c79; border-radius: 7px; box-shadow: 0 6px 22px #1d0b1847; }
+    .rooms button { border: 1px solid transparent; padding: 8px 13px; color: #ffeaf2; background: transparent; cursor: pointer; border-radius: 4px; min-height: 44px; white-space: nowrap; font-size: .84rem; }
+    .rooms button[aria-pressed="true"] { background: #f9c9db; border-color: #f9d0df; color: #25121d; font-weight: 700; }
+    .rooms button:hover:not([aria-pressed="true"]) { background: #713a57; }
+    .room-detail { z-index: 2; position: fixed; bottom: max(25px, 12vh); left: 50%; transform: translateX(-50%); border: 1px solid #f4bbd0; background: #20121aeb; color: #fff1f7; border-radius: 5px; padding: 10px 16px; min-height: 44px; box-shadow: 0 4px 18px #39162540; cursor: pointer; font-weight: 700; white-space: nowrap; }
+    .room-detail:hover { background: #4d243a; }
+    .room-alert { position: fixed; z-index: 2; top: 52%; left: 50%; width: min(92vw,400px); transform: translate(-50%,-50%); padding: 16px; border-radius: 5px; background: #1d1020; color: #ffeaf2; text-align: center; }
+    @media (max-width: 560px) {
+      .rooms { top: 114px; }
+      .rooms button { padding: 7px 9px; font-size: .80rem; }
+      #room-viewer { background-position: 72% center; }
+      .room-detail { bottom: 139px; }
+    }
+    @media (max-height: 520px) and (orientation: landscape) {
+      header { top: 8px; padding: 6px 12px; }
+      .rooms { top: 91px; }
+      .hint { bottom: 8px; left: 8px; }
+      .audio-control { bottom: 8px; right: 8px; }
+      .room-detail { bottom: 15px; }
+    }
   </style>
 </head>
-<body>
+<body data-room="dress">
   <header>
+    <span class="preview-tag">BLANCILLUST / ROOM COLLECTION</span>
     <h1>👑 BALMING PRINCESS 3D ROOM 👑</h1>
-    <p class="ticker">🖱️ 드래그해서 사방을 둘러보고 ☕ 카페와 🎨 그림을 둘러보세요.</p>
+    <p class="ticker">공주님의 드레스룸과 화가의 작업실을 둘러보세요.</p>
   </header>
 
-  <main id="room-viewer" aria-label="드래그해서 둘러볼 수 있는 3D 공주방"></main>
+  <main id="room-viewer" aria-label="공주님의 드레스룸"></main>
+  <div class="room-shade" aria-hidden="true"></div>
+  <nav class="rooms" aria-label="공간 선택">
+    <button type="button" data-room-choice="dress" aria-pressed="true">01 드레스룸</button>
+    <button type="button" data-room-choice="studio" aria-pressed="false">02 화가의 작업실</button>
+    <button type="button" data-room-choice="cafe" aria-pressed="false">03 기존 카페</button>
+  </nav>
+  <button type="button" id="room-detail" class="room-detail">드레스 자세히 보기</button>
+  <p id="room-alert" class="room-alert" role="status" hidden></p>
   <div class="hint">
-    ROOM GUIDE<br>드래그: 좌우·위아래 둘러보기 · 휠: 줌 · 아이콘: 클릭<br>
-    <a class="image-credit" href="https://polyhaven.com/a/comfy_cafe" target="_blank" rel="noopener noreferrer">360° 파노라마: Sergej Majboroda · Poly Haven · CC0</a>
+    ROOM GUIDE<br><span id="guide-copy">드래그로 구도 이동 · 휠로 확대</span><br>
+    <span class="image-credit" id="scene-credit">블랑일러스트 공간 이미지</span>
+    <a hidden id="cafe-credit" class="image-credit" href="https://polyhaven.com/a/comfy_cafe" target="_blank" rel="noopener noreferrer">360° 파노라마: Sergej Majboroda · Poly Haven · CC0</a>
   </div>
 
   <div class="audio-control">
@@ -217,7 +263,7 @@
         <button class="close-btn" type="button" data-close aria-label="닫기">X</button>
       </div>
       <div class="modal-body">
-        <p>포근한 카페에 준비된 공주님의 드레스입니다.</p>
+        <p>공주님의 드레스룸에서 만나는 기존 드레스 소장품입니다.</p>
         <div class="item-box">
           <img class="feature-image wardrobe-image" src="./assets/princess-gown.jpg" alt="핑크 실크와 레이스로 만든 빈티지 이브닝 드레스">
           <a class="image-credit" href="https://commons.wikimedia.org/wiki/File:Pink_Ice_Gown_by_Sybil_Connolly.jpg" target="_blank" rel="noopener noreferrer">드레스 사진: Hunt Museum · CC0</a>
@@ -249,151 +295,7 @@
     </section>
   </div>
 
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
-      }
-    }
-  </script>
-  <script type="module">
-    import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
-    import { RGBELoader } from "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/RGBELoader.js";
-
-    const container = document.getElementById("room-viewer");
-    const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x09090d);
-
-    const camera = new THREE.PerspectiveCamera(72, 1, 0.1, 60);
-    camera.position.set(0, 0, 0);
-
-    const renderer = new THREE.WebGLRenderer({ antialias: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
-    container.appendChild(renderer.domElement);
-
-    function loadImageTexture(path) {
-      const texture = new THREE.TextureLoader().load(path, undefined, undefined, (error) => {
-        console.error(`이미지를 불러오지 못했습니다: ${path}`, error);
-      });
-      texture.colorSpace = THREE.SRGBColorSpace;
-      return texture;
-    }
-
-    const gownTexture = loadImageTexture("./assets/princess-gown.jpg");
-    const galleryTexture = loadImageTexture("./assets/gallery.jpg");
-    new RGBELoader().load("./assets/comfy_cafe_4k.hdr", (roomTexture) => {
-      roomTexture.mapping = THREE.EquirectangularReflectionMapping;
-      scene.background = roomTexture;
-    }, undefined, (error) => {
-      console.error("360° 카페 파노라마를 불러오지 못했습니다.", error);
-    });
-
-    function makeHotspot(label, color) {
-      const canvas = document.createElement("canvas");
-      canvas.width = 640;
-      canvas.height = 160;
-      const context = canvas.getContext("2d");
-      context.fillStyle = "rgba(8, 8, 13, .9)";
-      context.strokeStyle = color;
-      context.lineWidth = 6;
-      context.beginPath();
-      context.roundRect(5, 5, 630, 150, 22);
-      context.fill();
-      context.stroke();
-      context.font = "bold 46px 'Courier New', monospace";
-      context.textAlign = "center";
-      context.textBaseline = "middle";
-      context.fillStyle = "#ffffff";
-      context.fillText(label, 320, 82);
-      const texture = new THREE.CanvasTexture(canvas);
-      texture.colorSpace = THREE.SRGBColorSpace;
-      const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture, transparent: true }));
-      sprite.scale.set(3.8, 0.95, 1);
-      sprite.userData.hotspot = true;
-      scene.add(sprite);
-      return sprite;
-    }
-
-    function placeHotspot(sprite, azimuth, elevation, radius = 8) {
-      sprite.position.set(
-        Math.sin(azimuth) * Math.cos(elevation) * radius,
-        Math.sin(elevation) * radius,
-        -Math.cos(azimuth) * Math.cos(elevation) * radius,
-      );
-    }
-
-    const wardrobeHotspot = makeHotspot("🧥 옷걸이 보기", "#00ff83");
-    placeHotspot(wardrobeHotspot, -2.1, -0.29);
-    const canvasHotspot = makeHotspot("🎨 캔버스 보기", "#ff3d9a");
-    placeHotspot(canvasHotspot, -1.38, 0.05);
-
-    let yaw = 2.03;
-    let pitch = -0.08;
-    let dragStart = null;
-    let moved = false;
-    const pointer = new THREE.Vector2();
-    const raycaster = new THREE.Raycaster();
-    raycaster.params.Sprite = { threshold: 0.35 };
-
-    function updateCamera() {
-      camera.rotation.order = "YXZ";
-      camera.rotation.set(pitch, yaw, 0);
-    }
-    updateCamera();
-
-    container.addEventListener("pointerdown", (event) => {
-      dragStart = { x: event.clientX, y: event.clientY };
-      moved = false;
-      container.setPointerCapture(event.pointerId);
-    });
-
-    container.addEventListener("pointermove", (event) => {
-      if (!dragStart) return;
-      const dx = event.clientX - dragStart.x;
-      const dy = event.clientY - dragStart.y;
-      if (Math.abs(dx) + Math.abs(dy) > 4) moved = true;
-      yaw -= dx * 0.004;
-      pitch = THREE.MathUtils.clamp(pitch - dy * 0.003, -1.52, 1.52);
-      dragStart = { x: event.clientX, y: event.clientY };
-      updateCamera();
-    });
-
-    container.addEventListener("pointerup", (event) => {
-      if (dragStart && !moved) {
-        pointer.x = (event.clientX / window.innerWidth) * 2 - 1;
-        pointer.y = -(event.clientY / window.innerHeight) * 2 + 1;
-        raycaster.setFromCamera(pointer, camera);
-        const hit = raycaster.intersectObjects([wardrobeHotspot, canvasHotspot])[0];
-        if (hit?.object === wardrobeHotspot) openModal("wardrobeBackdrop");
-        if (hit?.object === canvasHotspot) openModal("canvasBackdrop");
-      }
-      dragStart = null;
-    });
-
-    container.addEventListener("pointercancel", () => { dragStart = null; });
-    container.addEventListener("wheel", (event) => {
-      camera.fov = THREE.MathUtils.clamp(camera.fov + event.deltaY * 0.025, 48, 88);
-      camera.updateProjectionMatrix();
-    }, { passive: true });
-
-    function resize() {
-      const width = container.clientWidth;
-      const height = container.clientHeight;
-      camera.aspect = width / height;
-      camera.fov = width < 560 ? 84 : 72;
-      camera.updateProjectionMatrix();
-      renderer.setSize(width, height);
-    }
-    window.addEventListener("resize", resize);
-    resize();
-
-    function animate() {
-      requestAnimationFrame(animate);
-      renderer.render(scene, camera);
-    }
-    animate();
-
+  <script>
     let audioContext;
     let oscillators = [];
     let masterGain;
@@ -426,6 +328,83 @@
     });
 
     let lastFocusedElement;
+    const roomData = {
+      dress: { name: "공주님의 드레스룸", button: "드레스 자세히 보기", modal: "wardrobeBackdrop" },
+      studio: { name: "이젤이 있는 화가의 작업실", button: "그림 아카이브 보기", modal: "canvasBackdrop" },
+      cafe: { name: "기존 360도 카페", button: "", modal: "" }
+    };
+    const roomDetail = document.getElementById("room-detail");
+    const roomViewer = document.getElementById("room-viewer");
+    const roomAlert = document.getElementById("room-alert");
+    window.previewRoom = {
+      current() { return document.body.dataset.room; },
+      openModal,
+      showAlert(copy) { roomAlert.textContent = copy; roomAlert.hidden = !copy; }
+    };
+    function setRoom(id) {
+      const room = roomData[id];
+      if (!room) return;
+      document.body.dataset.room = id;
+      roomViewer.setAttribute("aria-label", room.name);
+      roomViewer.dataset.ready = "false";
+      document.querySelectorAll("[data-room-choice]").forEach((control) => control.setAttribute("aria-pressed", String(control.dataset.roomChoice === id)));
+      const cafe = id === "cafe";
+      roomDetail.hidden = cafe;
+      roomDetail.textContent = room.button;
+      document.getElementById("guide-copy").textContent = cafe ? "드래그로 360도 둘러보기 · 휠로 확대" : "드래그로 구도 이동 · 휠로 확대";
+      document.getElementById("scene-credit").hidden = cafe;
+      document.getElementById("cafe-credit").hidden = !cafe;
+      window.previewRoom.showAlert(cafe ? "기존 카페의 360도 이미지를 불러오는 중…" : "");
+      document.dispatchEvent(new CustomEvent("preview-room-change", { detail: id }));
+    }
+    const fallbackRatio = { dress: 1672 / 941, studio: 1536 / 1024 };
+    let fallbackZoom = 1, fallbackX = 0, fallbackY = 0, fallbackDrag = null;
+    const isPhotoFallback = () => roomViewer.dataset.ready !== "true" && Boolean(fallbackRatio[window.previewRoom.current()]);
+    function paintFallback() {
+      if (!isPhotoFallback()) return;
+      const aspect = fallbackRatio[window.previewRoom.current()];
+      const w = roomViewer.clientWidth, h = roomViewer.clientHeight;
+      const scale = matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : 1.035;
+      const sw = Math.max(w, h * aspect) * fallbackZoom * scale;
+      const sh = Math.max(h, w / aspect) * fallbackZoom * scale;
+      const bias = w < 560 ? .72 : .5;
+      const x = Math.min(1, Math.max(0, bias - fallbackX));
+      const y = Math.min(1, Math.max(0, .5 - fallbackY));
+      roomViewer.style.backgroundSize = sw + "px " + sh + "px";
+      roomViewer.style.backgroundPosition = (w - sw) * x + "px " + (h - sh) * y + "px";
+    }
+    document.addEventListener("preview-room-change", () => {
+      fallbackZoom = 1;
+      fallbackX = fallbackY = 0;
+      fallbackDrag = null;
+      paintFallback();
+    });
+    roomViewer.addEventListener("pointerdown", (event) => {
+      if (!isPhotoFallback() || !event.isPrimary || event.button !== 0) return;
+      fallbackDrag = { x: event.clientX, y: event.clientY };
+      roomViewer.setPointerCapture(event.pointerId);
+    });
+    roomViewer.addEventListener("pointermove", (event) => {
+      if (!fallbackDrag || !isPhotoFallback()) return;
+      fallbackX += (event.clientX - fallbackDrag.x) / roomViewer.clientWidth;
+      fallbackY += (event.clientY - fallbackDrag.y) / roomViewer.clientHeight;
+      fallbackDrag = { x: event.clientX, y: event.clientY };
+      paintFallback();
+    });
+    ["pointerup", "pointercancel", "lostpointercapture"].forEach((name) => roomViewer.addEventListener(name, () => { fallbackDrag = null; }));
+    roomViewer.addEventListener("wheel", (event) => {
+      if (!isPhotoFallback()) return;
+      fallbackZoom = Math.max(1, Math.min(1.45, fallbackZoom - event.deltaY * .001));
+      paintFallback();
+    }, { passive: true });
+    addEventListener("resize", paintFallback);
+    paintFallback();
+    roomDetail.addEventListener("click", () => openModal(roomData[window.previewRoom.current()].modal));
+    document.querySelectorAll("[data-room-choice]").forEach((control) => control.addEventListener("click", () => {
+      if (control.dataset.roomChoice !== window.previewRoom.current()) setRoom(control.dataset.roomChoice);
+    }));
+    if (location.hash === "#studio") setRoom("studio");
+    if (location.hash === "#cafe") setRoom("cafe");
     function openModal(id) {
       const backdrop = document.getElementById(id);
       lastFocusedElement = document.activeElement;
@@ -446,5 +425,7 @@
       if (event.key === "Escape") closeModals();
     });
   </script>
+  <script type="importmap">{"imports":{"three":"./assets/vendor/three.module.js"}}</script>
+  <script type="module" src="./room-preview.js"></script>
 </body>
 </html>
