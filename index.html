@@ -255,7 +255,7 @@
   <a id="studio-profile" class="room-detail" href="https://www.instagram.com/blancillust/" target="_blank" rel="noopener noreferrer" hidden>인스타그램에서 작품 보기 ↗</a>
   <p id="room-alert" class="room-alert" role="status" hidden></p>
   <div class="hint">
-    ROOM GUIDE<br><span id="guide-copy">드래그로 상하좌우 둘러보기 · 휠로 확대</span><br>
+    ROOM GUIDE<br><span id="guide-copy">드레스를 누르면 인스타그램으로 이동 · 드래그로 둘러보기</span><br>
     <span class="image-credit" id="scene-credit">360° 공간</span>
     <a hidden id="cafe-credit" class="image-credit" href="https://polyhaven.com/a/comfy_cafe" target="_blank" rel="noopener noreferrer">360° 파노라마: Sergej Majboroda · Poly Haven · CC0</a>
   </div>
@@ -278,7 +278,7 @@
           <h2>[DRESS 01] 네온 프릴 디스토피아 드레스</h2>
           <div class="price">₩129,000</div>
           <p>90년대 야광 핑크 디테일 프릴 드레스.</p>
-          <a class="buy-btn" href="https://search.shopping.naver.com/" target="_blank" rel="noopener noreferrer">🛒 네이버 쇼핑 둘러보기</a>
+          <a id="dress-store" class="buy-btn" href="https://www.instagram.com/hooil.domo/" target="_blank" rel="noopener noreferrer">후일도모 인스타그램 ↗</a>
         </div>
       </div>
     </section>
@@ -360,7 +360,7 @@
       roomDetail.hidden = id !== "dress";
       document.getElementById("studio-profile").hidden = id !== "studio";
       roomDetail.textContent = room.button;
-      document.getElementById("guide-copy").textContent = cafe ? "드래그로 360도 둘러보기 · 휠로 확대" : id === "studio" ? "캔버스를 누르면 인스타그램으로 이동 · 드래그로 둘러보기" : "드래그로 상하좌우 둘러보기 · 휠로 확대";
+      document.getElementById("guide-copy").textContent = cafe ? "드래그로 360도 둘러보기 · 휠로 확대" : id === "studio" ? "캔버스를 누르면 인스타그램으로 이동 · 드래그로 둘러보기" : "드레스를 누르면 인스타그램으로 이동 · 드래그로 둘러보기";
       document.getElementById("scene-credit").hidden = cafe;
       document.getElementById("cafe-credit").hidden = !cafe;
       window.previewRoom.showAlert(cafe ? "기존 카페의 360도 이미지를 불러오는 중…" : "");
