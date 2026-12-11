@@ -252,6 +252,7 @@
   </nav>
   <div class="pano-tools" aria-label="파노라마 조작"><button id="pano-home" type="button">처음 시점</button><button id="pano-out" type="button" aria-label="축소">−</button><button id="pano-in" type="button" aria-label="확대">+</button><output id="pano-bearing" aria-hidden="true">0° / 0°</output></div>
   <button type="button" id="room-detail" class="room-detail">드레스 자세히 보기</button>
+  <a id="studio-profile" class="room-detail" href="https://www.instagram.com/blancillust/" target="_blank" rel="noopener noreferrer" hidden>인스타그램에서 작품 보기 ↗</a>
   <p id="room-alert" class="room-alert" role="status" hidden></p>
   <div class="hint">
     ROOM GUIDE<br><span id="guide-copy">드래그로 상하좌우 둘러보기 · 휠로 확대</span><br>
@@ -356,9 +357,10 @@
       roomViewer.dataset.ready = "false";
       document.querySelectorAll("[data-room-choice]").forEach((control) => control.setAttribute("aria-pressed", String(control.dataset.roomChoice === id)));
       const cafe = id === "cafe";
-      roomDetail.hidden = cafe;
+      roomDetail.hidden = id !== "dress";
+      document.getElementById("studio-profile").hidden = id !== "studio";
       roomDetail.textContent = room.button;
-      document.getElementById("guide-copy").textContent = cafe ? "드래그로 360도 둘러보기 · 휠로 확대" : "드래그로 상하좌우 둘러보기 · 휠로 확대";
+      document.getElementById("guide-copy").textContent = cafe ? "드래그로 360도 둘러보기 · 휠로 확대" : id === "studio" ? "캔버스를 누르면 인스타그램으로 이동 · 드래그로 둘러보기" : "드래그로 상하좌우 둘러보기 · 휠로 확대";
       document.getElementById("scene-credit").hidden = cafe;
       document.getElementById("cafe-credit").hidden = !cafe;
       window.previewRoom.showAlert(cafe ? "기존 카페의 360도 이미지를 불러오는 중…" : "");
@@ -391,6 +393,7 @@
     });
   </script>
   <script type="importmap">{"imports":{"three":"./assets/vendor/three.module.js"}}</script>
-  <script type="module" src="./room-panorama-360-v1.js"></script>
+  <script type="module" src="./room-panorama-360-v2.js"></script>
 </body>
 </html>
+
