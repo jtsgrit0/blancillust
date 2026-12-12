@@ -229,13 +229,15 @@
     #room-viewer:focus-visible{outline:2px solid #f4bbd0;outline-offset:-3px}
     @media(max-width:620px){.pano-tools{right:10px;bottom:79px}.pano-tools output{display:none}}
     #room-viewer canvas[hidden] { display: none; }
-    .pencil-outline { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: hidden; }
-    .pencil-outline[hidden] { display: none; }
-    .pencil-outline path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
-    .pencil-shadow { stroke: #a2285b; stroke-width: 3.9px; opacity: .55; }
-    .pencil-main { stroke: #ed75a7; stroke-width: 2.4px; opacity: .93; }
-    .pencil-grain { stroke: #ffe0ed; stroke-width: 1.1px; stroke-dasharray: 1 2.4 3.5 2; opacity: .75; }
-    #room-viewer[data-over-object="true"] .pencil-main { stroke: #ffacd0; }
+    .magic-outline { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: hidden; }
+    .magic-outline[hidden] { display: none; }
+    .magic-outline > path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    .magic-aura { stroke: #f167ad; stroke-width: 6px; opacity: .48; }
+    .magic-ribbon { stroke: #ff92ce; stroke-width: 2.7px; opacity: .94; }
+    .magic-core { stroke: #fff2fc; stroke-width: .85px; opacity: .84; }
+    .magic-sparkle { fill: #fff4d5; }
+    #room-viewer[data-over-object="true"] .magic-aura { opacity: .72; }
+    #room-viewer[data-over-object="true"] .magic-ribbon { stroke: #ffb9e3; }
     .guide-link { color: #ffc5df; display: inline-block; padding-top: 3px; pointer-events: auto; }
     .guide-link[hidden] { display: none; }
   </style>
@@ -328,7 +330,7 @@
     setRoom(location.hash === "#studio" ? "studio" : "dress");
   </script>
   <script type="importmap">{"imports":{"three":"./assets/vendor/three.module.js"}}</script>
-  <script type="module" src="./room-panorama-360-v3.js"></script>
+  <script type="module" src="./room-panorama-360-v4.js"></script>
 </body>
 </html>
 
