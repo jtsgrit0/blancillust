@@ -235,7 +235,10 @@
     .magic-aura { stroke: #f167ad; stroke-width: 6px; opacity: .48; }
     .magic-ribbon { stroke: #ff92ce; stroke-width: 2.7px; opacity: .94; }
     .magic-core { stroke: #fff2fc; stroke-width: .85px; opacity: .84; }
-    .magic-sparkle { fill: #fff4d5; }
+    .magic-dust { color: #fff5cd; filter: drop-shadow(0 0 2px #ff77b6); }
+    .magic-sparkle { fill: #fff8e1; stroke: #c35b90; stroke-width: .85; }
+    .magic-dust .rose { fill: #ffd1ed; }
+    .magic-dust .gold { fill: #fff0a4; stroke: #b57765; }
     #room-viewer[data-over-object="true"] .magic-aura { opacity: .72; }
     #room-viewer[data-over-object="true"] .magic-ribbon { stroke: #ffb9e3; }
     .guide-link { color: #ffc5df; display: inline-block; padding-top: 3px; pointer-events: auto; }
@@ -330,7 +333,7 @@
     setRoom(location.hash === "#studio" ? "studio" : "dress");
   </script>
   <script type="importmap">{"imports":{"three":"./assets/vendor/three.module.js"}}</script>
-  <script type="module" src="./room-panorama-360-v4.js"></script>
+  <script type="module" src="./room-panorama-360-v5.js"></script>
 </body>
 </html>
 
